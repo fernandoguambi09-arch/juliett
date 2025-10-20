@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Parabéns Juju!</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        height: 100vh;
+        background: #87ceeb;
+        transition: background 5s linear;
+        font-family: 'Arial', sans-serif;
+    }
+
+    h1 {
+        position: absolute;
+        top: 20px;
+        width: 100%;
+        text-align: center;
+        color: #ff4081;
+        font-size: 3em;
+        text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+        z-index: 10;
+    }
+
+    .message {
+        position: absolute;
+        top: 100px; /* parte de cima da tela */
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 2em;
+        color: #ffffff;
+        text-shadow: 1px 1px 5px rgba(0,0,0,0.4);
+        z-index: 10;
+        width: 80%;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .gallery img {
+        width: 180px;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 15px;
+        position: absolute;
+        cursor: pointer;
+        transition: transform 0.5s, box-shadow 0.3s;
+    }
+
+    .gallery img:hover {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .heart {
+        position: absolute;
+        color: #ff4081;
+        font-size: 24px;
+        animation: float 4s linear forwards;
+        pointer-events: none;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0) scale(1); opacity: 1; }
+        100% { transform: translateY(-300px) scale(1.5); opacity: 0; }
+    }
+
+    button {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 15px 30px;
+        font-size: 18px;
+        background-color: #ff4081;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        z-index: 10;
+    }
+
+    button:hover {
+        background-color: #e91e63;
+    }
+</style>
+</head>
+<body>
+
+<h1>🎉 Parabéns Juju! 🎉</h1>
+<div class="message" id="message"></div>
+
+<div class="gallery" id="gallery">
+   <img src="im1.jpeg" alt="Foto 1">
+<img src="im2.jpeg" alt="Foto 2">
+<img src="im3.jpeg" alt="Foto 3">
+<img src="im4.jpeg" alt="Foto 4">
+
+</div>
+
+<button id="playBtn">🎵 Tocar Música!</button>
+<audio id="music" src="John_Legend_-_All_of_Me__Official_Video_(256k).mp3" loop></audio>
+
+<script>
+const music = document.getElementById('music');
+const btn = document.getElementById('playBtn');
+let isPlaying = false;
+
+// 🎵 Música com fade-in
+function playMusicFadeIn() {
+    music.volume = 0;
+    music.play();
+    let vol = 0;
+    const fade = setInterval(() => {
+        if(vol < 1) { vol += 0.02; music.volume = vol; }
+        else clearInterval(fade);
+    }, 100);
+    btn.textContent = "⏸ Pausar Música";
+    isPlaying = true;
+}
+
+btn.addEventListener('click', () => {
+    if(music.paused) playMusicFadeIn();
+    else { music.pause(); btn.textContent="🎵 Tocar Música!"; isPlaying=false; }
+});
+
+document.body.addEventListener('click', () => {
+    if(!isPlaying) playMusicFadeIn();
+}, {once: true});
+
+// 💙 Fundo azul dinâmico
+let hue = 200;
+setInterval(() => {
+    hue += 0.2;
+    document.body.style.background = `hsl(${hue}, 70%, 75%)`;
+}, 50);
+
+// 📸 Fotos circulando em losango mais lento
+const imgs = document.querySelectorAll('.gallery img');
+const centerX = window.innerWidth/2;
+const centerY = window.innerHeight/2;
+const amplitudeX = 300;
+const amplitudeY = 150;
+imgs.forEach((img, i) => { img.dataset.phase = i * (Math.PI/2); });
+
+function animateLosango() {
+    const t = Date.now()/3000; // movimento mais lento
+    imgs.forEach(img => {
+        const phase = parseFloat(img.dataset.phase);
+        const x = centerX + amplitudeX * Math.sin(t + phase);
+        const y = centerY + amplitudeY * Math.sin(2*(t + phase));
+        img.style.left = (x - 90) + 'px';
+        img.style.top = (y - 90) + 'px';
+    });
+    requestAnimationFrame(animateLosango);
+}
+animateLosango();
+
+// 💖 Corações ao clicar
+imgs.forEach(img => {
+    img.addEventListener('click', (e) => createHeart(e.clientX, e.clientY));
+});
+
+function createHeart(x, y) {
+    const heart = document.createElement('div');
+    heart.classList.add('heart');
+    heart.style.left = (x || Math.random() * window.innerWidth) + 'px';
+    heart.style.top = (y || window.innerHeight) + 'px';
+    heart.textContent = '❤️';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 4000);
+}
+
+setInterval(() => { if(isPlaying) createHeart(); }, 600);
+
+// ✨ Mensagem letra por letra
+const messages = [
+    "Comeca uma nova caminha de , amor e bênçãos! ❤️",
+    "Desejo que todos os seus sonhos se realizem e que você seja sempre muito feliz! 💖",
+    "Que a luz de Cristo ilumine sua vida e encha seu coração de paz e amor! ✨🙏",
+    "Parabéns! Parabens, Nao deixes de ser esse amor de pessoa que es! 🎉💐"
+];
+const messageEl = document.getElementById('message');
+let msgIndex = 0;
+
+function typeMessage(msg, i=0){
+    if(i <= msg.length){
+        messageEl.textContent = msg.slice(0,i);
+        setTimeout(()=> typeMessage(msg,i+1), 50);
+    }
+}
+
+function nextMessage(){
+    typeMessage(messages[msgIndex]);
+    msgIndex = (msgIndex+1) % messages.length;
+}
+
+nextMessage();
+setInterval(nextMessage, 8000);
+
+</script>
+</body>
+</html>
